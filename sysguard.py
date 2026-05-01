@@ -117,9 +117,10 @@ def check_gateway(port=18789):
         if platform.system() == "Windows":
             result = subprocess.run(
                 ["netstat", "-ano"],
-                capture_output=True, text=True, timeout=5
+                capture_output=True, text=False, timeout=5
             )
-            for line in result.stdout.split("\n"):
+            _raw = result.stdout.decode("utf-8", errors="replace")
+            for line in _raw.split("\n"):
                 if "LISTENING" in line and f":{port}" in line:
                     parts = line.strip().split()
                     pid = parts[-1]
@@ -128,9 +129,10 @@ def check_gateway(port=18789):
         else:
             result = subprocess.run(
                 ["ss", "-tlnp"],
-                capture_output=True, text=True, timeout=5
+                capture_output=True, text=False, timeout=5
             )
-            for line in result.stdout.split("\n"):
+            _raw = result.stdout.decode("utf-8", errors="replace")
+            for line in _raw.split("\n"):
                 if f":{port}" in line:
                     print(f"  [OK] 进程监听中 (端口 {port})")
                     return True
@@ -248,10 +250,10 @@ def check_git_status(workspace_path=None):
         def _git_run(*args):
             r = subprocess.run(
                 ["git"] + list(args),
-                capture_output=True, text=True, timeout=5,
+                capture_output=True, text=False, timeout=5,
                 cwd=workspace_path
             )
-            return (r.stdout or "").strip()
+            return (r.stdout or b"").decode("utf-8", errors="replace").strip()
 
         branch = _git_run("rev-parse", "--abbrev-ref", "HEAD")
         last_commit = _git_run("log", "-1", "--format=%s (%ar)")
